@@ -20,7 +20,9 @@ const BASE_HEIGHT = 3.0;
 const SCALE_LERP = 7;
 
 function useMannequinGeometry(): THREE.BufferGeometry {
-  const obj = useLoader(OBJLoader, '/models/mannequin.obj') as THREE.Group;
+  // Use Vite's BASE_URL so the model resolves correctly when the app is
+  // served from a subpath (e.g. GitHub Pages project pages at /<repo>/).
+  const obj = useLoader(OBJLoader, import.meta.env.BASE_URL + 'models/mannequin.obj') as THREE.Group;
   return useMemo(() => {
     let g: THREE.BufferGeometry | null = null;
     obj.traverse((child) => {
