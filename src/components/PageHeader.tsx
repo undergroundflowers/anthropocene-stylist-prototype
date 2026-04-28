@@ -1,5 +1,10 @@
 export type Route =
   | 'landing'
+  | 'discover'
+  | 'stylists'
+  | 'looks'
+  | 'look'
+  | 'wardrobe'
   | 'archetypes'
   | 'outfits'
   | 'playground'
@@ -12,14 +17,32 @@ type Props = {
   showSub?: boolean;
 };
 
+type NavItem = { id: Route; label: string };
+const NAV: NavItem[] = [
+  { id: 'discover', label: 'discover' },
+  { id: 'stylists', label: 'stylists' },
+  { id: 'looks',    label: 'fits' },
+  { id: 'wardrobe', label: 'wardrobe' },
+  { id: 'playground', label: 'playground' },
+];
+
+// Routes that should highlight a parent nav item.
+const NAV_ALIAS: Partial<Record<Route, Route>> = {
+  look: 'looks',
+  outfits: 'looks',
+  archetypes: 'discover',
+  fit: 'wardrobe',
+};
+
 export function PageHeader({ route, setRoute, showSub = true }: Props) {
+  const activeNav = NAV_ALIAS[route] ?? route;
   return (
     <header className="page-header">
       <div className="page-header-left">
         <div className="brand" onClick={() => setRoute('landing')}>
           anthropocene
         </div>
-        {showSub && <div className="sub">prototype 01</div>}
+        {showSub && <div className="sub">prototype 02 — stylist</div>}
       </div>
 
       <div className="page-header-center">
@@ -29,24 +52,15 @@ export function PageHeader({ route, setRoute, showSub = true }: Props) {
       </div>
 
       <nav className="page-header-right">
-        <button
-          className={'nav-link' + (route === 'archetypes' ? ' active' : '')}
-          onClick={() => setRoute('archetypes')}
-        >
-          archetypes
-        </button>
-        <button
-          className={'nav-link' + (route === 'playground' ? ' active' : '')}
-          onClick={() => setRoute('playground')}
-        >
-          playground
-        </button>
-        <button
-          className={'nav-link' + (route === 'fit' ? ' active' : '')}
-          onClick={() => setRoute('fit')}
-        >
-          the fit
-        </button>
+        {NAV.map((n) => (
+          <button
+            key={n.id}
+            className={'nav-link' + (activeNav === n.id ? ' active' : '')}
+            onClick={() => setRoute(n.id)}
+          >
+            {n.label}
+          </button>
+        ))}
       </nav>
     </header>
   );

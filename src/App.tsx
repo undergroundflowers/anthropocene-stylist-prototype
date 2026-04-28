@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { Route } from './components/PageHeader';
 import { Landing } from './pages/Landing';
+import { Discover } from './pages/Discover';
+import { Stylists } from './pages/Stylists';
+import { Looks } from './pages/Looks';
+import { LookDetail } from './pages/LookDetail';
+import { Wardrobe } from './pages/Wardrobe';
 import { Archetypes } from './pages/Archetypes';
 import { Outfits } from './pages/Outfits';
 import { Playground } from './pages/Playground';
@@ -9,6 +14,11 @@ import { Manifesto } from './pages/Manifesto';
 
 const VALID_ROUTES: Route[] = [
   'landing',
+  'discover',
+  'stylists',
+  'looks',
+  'look',
+  'wardrobe',
   'archetypes',
   'outfits',
   'playground',
@@ -36,6 +46,11 @@ export default function App() {
   };
 
   const Page =
+    route === 'discover'   ? Discover   :
+    route === 'stylists'   ? Stylists   :
+    route === 'looks'      ? Looks      :
+    route === 'look'       ? LookDetail :
+    route === 'wardrobe'   ? Wardrobe   :
     route === 'archetypes' ? Archetypes :
     route === 'outfits'    ? Outfits    :
     route === 'playground' ? Playground :
