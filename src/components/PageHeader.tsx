@@ -2,8 +2,11 @@ export type Route =
   | 'landing'
   | 'discover'
   | 'stylists'
+  | 'stylist'
   | 'looks'
   | 'look'
+  | 'remix'
+  | 'commission'
   | 'wardrobe'
   | 'archetypes'
   | 'outfits'
@@ -22,6 +25,7 @@ const NAV: NavItem[] = [
   { id: 'discover', label: 'discover' },
   { id: 'stylists', label: 'stylists' },
   { id: 'looks',    label: 'fits' },
+  { id: 'commission', label: 'commission' },
   { id: 'wardrobe', label: 'wardrobe' },
   { id: 'playground', label: 'playground' },
 ];
@@ -29,7 +33,9 @@ const NAV: NavItem[] = [
 // Routes that should highlight a parent nav item.
 const NAV_ALIAS: Partial<Record<Route, Route>> = {
   look: 'looks',
+  remix: 'looks',
   outfits: 'looks',
+  stylist: 'stylists',
   archetypes: 'discover',
   fit: 'wardrobe',
 };

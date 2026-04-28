@@ -14,15 +14,25 @@ type Filter = { kind: 'all' } | { kind: 'archetype'; id: string } | { kind: 'sty
 /**
  * The fits feed — every Look across every stylist, ranked by archetype match
  * to the user. Filter chips swap between "all", a specific archetype, or a
- * specific stylist (set via window.__selectedStylist when navigated from the
- * stylist directory).
+ * specific stylist. Cross-linked from LookCard archetype/stylist clicks via
+ * window.__selectedStylist / window.__selectedArchetypeFilter.
  */
 export function Looks({ setRoute }: Props) {
   const profile = useProfile();
   const initialStylist = (window as any).__selectedStylist as string | undefined;
-  const [filter, setFilter] = useState<Filter>(
-    initialStylist ? { kind: 'stylist', id: initialStylist } : { kind: 'all' },
-  );
+  const initialArchetype = (window as any).__selectedArchetypeFilter as string | undefined;
+
+  const [filter, setFilter] = useState<Filter>(() => {
+    if (initialArchetype) {
+      (window as any).__selectedArchetypeFilter = undefined;
+      return { kind: 'archetype', id: initialArchetype };
+    }
+    if (initialStylist) {
+      // keep selectedStylist around in case the user navigates further
+      return { kind: 'stylist', id: initialStylist };
+    }
+    return { kind: 'all' };
+  });
 
   const ranked = useMemo(() => {
     let pool = LOOKS;
@@ -46,6 +56,17 @@ export function Looks({ setRoute }: Props) {
           <div>
             <div className="looks-eyebrow">03 · the fits</div>
             <h1 className="looks-title">{heading}</h1>
+            {filter.kind === 'stylist' && (
+              <button
+                className="looks-stylist-link"
+                onClick={() => {
+                  (window as any).__selectedStylist = filter.id;
+                  setRoute('stylist');
+                }}
+              >
+                see {stylistById(filter.id)?.name.split(' ')[0]}'s full profile →
+              </button>
+            )}
           </div>
           <button className="looks-redo" onClick={() => setRoute('discover')}>
             change your blend →
@@ -84,6 +105,11 @@ export function Looks({ setRoute }: Props) {
               onOpen={() => {
                 (window as any).__selectedLook = look.id;
                 setRoute('look');
+              }}
+              onArchetypeClick={(aid) => setFilter({ kind: 'archetype', id: aid })}
+              onStylistClick={(sid) => {
+                (window as any).__selectedStylist = sid;
+                setRoute('stylist');
               }}
             />
           ))}

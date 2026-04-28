@@ -8,6 +8,7 @@ import { SwapDrawer } from '../components/SwapDrawer';
 import { LOOKS, lookById, lookTotal, type Item, type SwapAlt } from '../data/looks';
 import { stylistById } from '../data/stylists';
 import { ARCHETYPES } from '../data/archetypes';
+import { toggleSavedLook, useProfile } from '../state/profile';
 
 type Props = { setRoute: (r: Route) => void };
 
@@ -15,13 +16,10 @@ type Props = { setRoute: (r: Route) => void };
  * The look hero. Three columns:
  *   left  — items list (each row swappable)
  *   centre — 3D mannequin tinted with the look's primary swatch
- *   right  — why this works + shop the fit + meta
- *
- * Two stateful pieces:
- *   - swappedItems[slot] — when the user swaps an item, it lives here
- *   - swapDrawer — which slot's drawer is open
+ *   right  — why this works + shop the fit + save / remix
  */
 export function LookDetail({ setRoute }: Props) {
+  const profile = useProfile();
   const lookId = ((window as any).__selectedLook as string | undefined) ?? LOOKS[0].id;
   const baseLook = lookById(lookId) ?? LOOKS[0];
   const stylist = stylistById(baseLook.stylistId)!;
@@ -37,6 +35,8 @@ export function LookDetail({ setRoute }: Props) {
   );
   const total = items.reduce((s, it) => s + it.price, 0);
   const baseTotal = lookTotal(baseLook);
+
+  const saved = profile.savedLookIds.includes(baseLook.id);
 
   const onPickAlt = (alt: SwapAlt) => {
     setSwapped((s) => ({ ...s, [alt.forSlot]: alt.item }));
@@ -90,12 +90,20 @@ export function LookDetail({ setRoute }: Props) {
             />
           </div>
           <div className="lookdetail-stage-meta">
-            <span className="archetype-badge" style={{ borderColor: arch.color }}>
+            <button
+              className="archetype-badge is-clickable"
+              style={{ borderColor: arch.color }}
+              onClick={() => {
+                (window as any).__selectedArchetypeFilter = arch.id;
+                setRoute('looks');
+              }}
+              title="see all looks in this archetype"
+            >
               <span className="affinity-dot" style={{ background: arch.color }} />
               {arch.name.replace('The ', '').toLowerCase()}
-            </span>
+            </button>
             <span>·</span>
-            <span>{baseLook.saves.toLocaleString()} saved</span>
+            <span>{(baseLook.saves + (saved ? 1 : 0)).toLocaleString()} saved</span>
           </div>
         </div>
 
@@ -103,7 +111,7 @@ export function LookDetail({ setRoute }: Props) {
           <div className="lookdetail-stylist">
             <StylistCredit stylist={stylist} onClick={() => {
               (window as any).__selectedStylist = stylist.id;
-              setRoute('looks');
+              setRoute('stylist');
             }} />
           </div>
 
@@ -119,6 +127,24 @@ export function LookDetail({ setRoute }: Props) {
             {whyOpen && <p className="why-body">{baseLook.why}</p>}
           </div>
 
+          <div className="lookdetail-secondary">
+            <button
+              className={'lookdetail-save' + (saved ? ' is-saved' : '')}
+              onClick={() => toggleSavedLook(baseLook.id)}
+            >
+              {saved ? '★ saved to wardrobe' : '☆ save to wardrobe'}
+            </button>
+            <button
+              className="lookdetail-remix"
+              onClick={() => {
+                (window as any).__remixBase = baseLook.id;
+                setRoute('remix');
+              }}
+            >
+              fork &amp; remix →
+            </button>
+          </div>
+
           <div className="checkout-block">
             <div className="checkout-row">
               <span className="checkout-label">fit total</span>
@@ -130,7 +156,6 @@ export function LookDetail({ setRoute }: Props) {
               </div>
             )}
             <button className="cta-pill is-block">shop the fit →</button>
-            <button className="cta-pill is-ghost is-block">save to wardrobe</button>
             <div className="checkout-fine">
               one cart, {new Set(items.map((i) => i.brand)).size} brands, one return window.
             </div>

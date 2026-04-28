@@ -1,25 +1,59 @@
 /**
  * Lightweight client-side profile store.
- * Persists the user's archetype blend (the v2 onboarding output) to
- * localStorage and notifies subscribers on change. No React context — keeps
+ * Persists the user's archetype blend, saved looks, and remixes
+ * to localStorage and notifies subscribers on change. No React context — keeps
  * the change footprint small and components can opt in via `useProfile`.
  */
 import { useEffect, useState } from 'react';
 import { ARCHETYPES } from '../data/archetypes';
+import type { Item } from '../data/looks';
 
 export type ArchetypeBlend = Record<string, number>; // archetype id -> weight 0..1
+
+/** A user-authored remix of an existing look. Stored client-side only. */
+export type Remix = {
+  id: string;             // r-<timestamp>
+  baseLookId: string;     // the original
+  title: string;
+  swappedItems: Record<string, Item>; // slot -> replacement item
+  archetypeId: string;
+  ts: number;
+};
+
+/** A pending or completed stylist commission. */
+export type Commission = {
+  id: string;
+  stylistId: string;
+  occasion: string;
+  budget: number;
+  vibe: string;          // free-text
+  ts: number;
+  status: 'pending' | 'delivered';
+};
+
 export type Profile = {
   blend: ArchetypeBlend;
   primary: string; // archetype id
   onboarded: boolean;
-  drift: { ts: number; primary: string }[]; // recent primary changes
+  drift: { ts: number; primary: string }[];
+  savedLookIds: string[];          // looks the user saved
+  remixes: Remix[];                // looks the user remixed
+  commissions: Commission[];       // briefs the user sent
 };
 
 const KEY = 'anthropocene.profile.v2';
 
 function defaultProfile(): Profile {
   const blend = Object.fromEntries(ARCHETYPES.map((a) => [a.id, 1 / ARCHETYPES.length]));
-  return { blend, primary: ARCHETYPES[0].id, onboarded: false, drift: [] };
+  return {
+    blend,
+    primary: ARCHETYPES[0].id,
+    onboarded: false,
+    drift: [],
+    savedLookIds: [],
+    remixes: [],
+    commissions: [],
+  };
 }
 
 let current: Profile = (() => {
@@ -53,6 +87,37 @@ export function setBlend(blend: ArchetypeBlend) {
       ? [...current.drift, { ts: Date.now(), primary }].slice(-12)
       : current.drift;
   setProfile({ ...current, blend: norm, primary, onboarded: true, drift });
+}
+
+export function toggleSavedLook(lookId: string) {
+  const has = current.savedLookIds.includes(lookId);
+  setProfile({
+    ...current,
+    savedLookIds: has
+      ? current.savedLookIds.filter((id) => id !== lookId)
+      : [...current.savedLookIds, lookId],
+  });
+}
+
+export function isLookSaved(lookId: string): boolean {
+  return current.savedLookIds.includes(lookId);
+}
+
+export function addRemix(r: Omit<Remix, 'id' | 'ts'>): Remix {
+  const remix: Remix = { ...r, id: 'r-' + Date.now(), ts: Date.now() };
+  setProfile({ ...current, remixes: [...current.remixes, remix] });
+  return remix;
+}
+
+export function addCommission(c: Omit<Commission, 'id' | 'ts' | 'status'>): Commission {
+  const commission: Commission = {
+    ...c,
+    id: 'c-' + Date.now(),
+    ts: Date.now(),
+    status: 'pending',
+  };
+  setProfile({ ...current, commissions: [...current.commissions, commission] });
+  return commission;
 }
 
 export function resetProfile() {

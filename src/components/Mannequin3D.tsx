@@ -29,7 +29,7 @@ function useMannequinGeometry(): THREE.BufferGeometry {
       }
     });
     if (!g) throw new Error('No mesh found in mannequin.obj');
-    const clone = g.clone();
+    const clone = (g as THREE.BufferGeometry).clone();
     clone.center();
     clone.computeBoundingBox();
     const size = new THREE.Vector3();

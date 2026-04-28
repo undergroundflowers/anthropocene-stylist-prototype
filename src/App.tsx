@@ -3,8 +3,11 @@ import type { Route } from './components/PageHeader';
 import { Landing } from './pages/Landing';
 import { Discover } from './pages/Discover';
 import { Stylists } from './pages/Stylists';
+import { StylistDetail } from './pages/StylistDetail';
 import { Looks } from './pages/Looks';
 import { LookDetail } from './pages/LookDetail';
+import { Remix } from './pages/Remix';
+import { Commission } from './pages/Commission';
 import { Wardrobe } from './pages/Wardrobe';
 import { Archetypes } from './pages/Archetypes';
 import { Outfits } from './pages/Outfits';
@@ -16,8 +19,11 @@ const VALID_ROUTES: Route[] = [
   'landing',
   'discover',
   'stylists',
+  'stylist',
   'looks',
   'look',
+  'remix',
+  'commission',
   'wardrobe',
   'archetypes',
   'outfits',
@@ -46,16 +52,19 @@ export default function App() {
   };
 
   const Page =
-    route === 'discover'   ? Discover   :
-    route === 'stylists'   ? Stylists   :
-    route === 'looks'      ? Looks      :
-    route === 'look'       ? LookDetail :
-    route === 'wardrobe'   ? Wardrobe   :
-    route === 'archetypes' ? Archetypes :
-    route === 'outfits'    ? Outfits    :
-    route === 'playground' ? Playground :
-    route === 'fit'        ? Fit        :
-    route === 'manifesto'  ? Manifesto  :
+    route === 'discover'   ? Discover     :
+    route === 'stylists'   ? Stylists     :
+    route === 'stylist'    ? StylistDetail:
+    route === 'looks'      ? Looks        :
+    route === 'look'       ? LookDetail   :
+    route === 'remix'      ? Remix        :
+    route === 'commission' ? Commission   :
+    route === 'wardrobe'   ? Wardrobe     :
+    route === 'archetypes' ? Archetypes   :
+    route === 'outfits'    ? Outfits      :
+    route === 'playground' ? Playground   :
+    route === 'fit'        ? Fit          :
+    route === 'manifesto'  ? Manifesto    :
     Landing;
 
   return <Page setRoute={setRoute} key={route} />;
